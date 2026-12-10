@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="F1 PULSE — 2027 Formula 1 calendar and session results.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>F1 PULSE</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090a0d;--panel:#17191f;--panel2:#20232b;--red:#ef3038;--muted:#999da7;--line:#2b2e36}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#f7f7f8;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,select{font:inherit} .app{max-width:560px;min-height:100dvh;margin:auto;padding:20px 16px calc(94px + env(safe-area-inset-bottom))}
+    header{height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{font-size:27px;font-weight:900;letter-spacing:-1.5px}.brand span{color:var(--red)}
+    .season{font-size:11px;color:#ff7379;border:1px solid #6e2a30;border-radius:20px;padding:6px 10px;letter-spacing:1px}
+    h1{font-size:30px;letter-spacing:-1px;margin:4px 0 6px} h2{font-size:18px;margin:24px 0 12px}
+    .muted{color:var(--muted)} .small{font-size:12px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--red)}
+    .card{background:var(--panel);border-radius:16px;padding:17px;margin:14px 0}
+    .hero{padding:20px}.hero h2{font-size:28px;margin:8px 0 4px}.line{height:1px;background:var(--line);margin:15px 0}
+    .stats{display:flex;justify-content:space-between}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+    .row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+    .race-row{width:100%;border:0;background:var(--panel);color:white;padding:14px;border-radius:12px;display:flex;align-items:center;text-align:left;margin:7px 0;gap:12px}
+    .race-row:active,.nav button:active{opacity:.7}.round{color:var(--red);font-weight:800;width:25px}.race-name{font-weight:650}.date{color:var(--muted);font-size:12px;margin-top:4px}
+    select{width:100%;background:var(--panel);color:white;border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0}
+    .chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:transparent;color:#c9cbd1;font-size:12px}.chip.active{background:var(--red);border-color:var(--red);color:white}
+    .notice{background:var(--panel);border-radius:14px;padding:17px;line-height:1.5}.notice p{color:var(--muted);font-size:14px}
+    a{color:#ff777d;text-decoration:none}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(14,15,19,.96);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;backdrop-filter:blur(16px)}
+    .nav button{background:transparent;border:0;color:var(--muted);font-size:11px;min-width:72px;padding:7px 8px;border-radius:12px;display:flex;align-items:center;flex-direction:column;gap:5px}
+    .nav button.active{color:#ff555d;background:#35191d}.ico{font-size:19px;line-height:1}
+    .footer{font-size:11px;color:#777b85;margin-top:18px;line-height:1.5}
+    @media(min-width:600px){.app{padding-top:28px}.nav{max-width:560px;left:50%;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">F1 <span>PULSE</span></div><div class="season">2027 SEASON</div></header>
+  <main id="content"></main>
+  <p class="footer">Unofficial fan-made companion. Not affiliated with Formula 1 or the FIA. Session classifications and live timing are not connected yet.</p>
+</div>
+<nav class="nav" aria-label="Main navigation">
+  <button data-tab="Home" class="active"><span class="ico">⌂</span>Home</button>
+  <button data-tab="Calendar"><span class="ico">▦</span>Calendar</button>
+  <button data-tab="Results"><span class="ico">⚑</span>Results</button>
+  <button data-tab="Standings"><span class="ico">🏆</span>Standings</button>
+</nav>
+<script>
+const races = [
+["Bahrain","12–14 Mar"],["Saudi Arabia","19–21 Mar"],["Australia","2–4 Apr"],["Japan","9–11 Apr"],["China","16–18 Apr"],["Miami","30 Apr–2 May"],["Canada","21–23 May"],["Monaco","4–6 Jun"],["Portugal","18–20 Jun"],["Great Britain","2–4 Jul"],["Austria","9–11 Jul"],["Belgium","23–25 Jul"],["Hungary","30 Jul–1 Aug"],["Italy","3–5 Sep"],["Spain","10–12 Sep"],["Azerbaijan","24–26 Sep"],["Türkiye","1–3 Oct"],["Singapore","8–10 Oct"],["United States","22–24 Oct"],["Mexico","29–31 Oct"],["Brazil","5–7 Nov"],["Las Vegas","18–20 Nov"],["Qatar","3–5 Dec"],["Abu Dhabi","10–12 Dec"]
+];
+let tab="Home", selected="Bahrain", session="Race";
+const content=document.getElementById("content");
+function setTab(t){tab=t;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));render()}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+function render(){
+ if(tab==="Home"){
+  content.innerHTML=`<div class="eyebrow">2027 WORLD CHAMPIONSHIP</div><h1>Ready for lights out.</h1><p class="muted">Your Formula 1 season, in one place.</p>
+  <section class="card hero"><div class="eyebrow">SEASON OPENER · ROUND 01</div><h2>Bahrain GP</h2><div class="muted">Bahrain International Circuit</div><h3>12–14 March 2027</h3><div class="line"></div><div class="stats"><div class="stat"><strong>24</strong><span>RACE WEEKENDS</span></div><div class="stat"><strong>10</strong><span>SPRINT EVENTS</span></div><div class="stat"><strong>2027</strong><span>SEASON</span></div></div></section>
+  <h2>Next race</h2><button class="race-row" id="next"><div class="grow"><div class="race-name">Bahrain Grand Prix</div><div class="date">12–14 March · 2027</div></div><span>›</span></button>`;
+  document.getElementById("next").onclick=()=>{selected="Bahrain";setTab("Results")};
+ } else if(tab==="Calendar"){
+  content.innerHTML=`<h1>Calendar</h1><p class="muted small">2027 · 24 ROUNDS</p>`+races.map((r,i)=>`<button class="race-row" data-race="${r[0]}"><span class="round">${String(i+1).padStart(2,"0")}</span><span class="grow"><span class="race-name">${r[0]} GP</span><div class="date">${r[1]} 2027</div></span><span>›</span></button>`).join("");
+  content.querySelectorAll("[data-race]").forEach(b=>b.onclick=()=>{selected=b.dataset.race;setTab("Results")});
+ } else if(tab==="Results"){
+  content.innerHTML=`<h1>Results</h1><select id="race">${races.map(r=>`<option ${r[0]===selected?"selected":""}>${r[0]}</option>`).join("")}</select>
+  <section class="card"><div class="eyebrow">2027 GRAND PRIX</div><h2 style="margin:7px 0">${selected} GP</h2><div class="muted small">${races.find(r=>r[0]===selected)[1]} 2027</div></section>
+  <div class="eyebrow">SESSION</div><div class="chips">${["FP1","FP2","FP3","Qualifying","Sprint","Race"].map(s=>`<button class="chip ${s===session?"active":""}" data-session="${s}">${s}</button>`).join("")}</div>
+  <section class="notice"><div class="eyebrow">${session.toUpperCase()}</div><h2 style="margin:8px 0">Session results</h2><p>The 2027 ${session} classification is not available yet. When the session takes place, this section can show positions, lap times and gaps.</p><a href="https://www.formula1.com/en/results/2027" target="_blank" rel="noopener">Open official F1 results ↗</a></section>`;
+  document.getElementById("race").onchange=e=>{selected=e.target.value;render()};
+  content.querySelectorAll("[data-session]").forEach(b=>b.onclick=()=>{session=b.dataset.session;render()});
+ } else {
+  content.innerHTML=`<h1>Standings</h1><section class="notice"><div class="eyebrow">2027 CHAMPIONSHIP</div><h2>Drivers & constructors</h2><p>Championship standings will appear here as official 2027 results become available.</p><a href="https://www.formula1.com/en/results/2027" target="_blank" rel="noopener">Open official F1 results ↗</a></section>`;
+ }
+}
+render();
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
